@@ -1,0 +1,64 @@
+name: Testes
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: Qual loja testar
+        type: choice
+        options: [local, nuvem]
+        default: local
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      AMBIENTE: ${{ inputs.ambiente || 'local' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: pip install -r requisitos.txt
+      - run: npm ci
+      - name: Rodar os testes
+        shell: bash
+        run: robot --outputdir resultados --variable "AMBIENTE:$AMBIENTE" tests exemplos | tee resultado.txt
+      - name: Conferir que nenhum token foi parar no log
+        run: "! grep -q 'Bearer ey' resultados/output.xml"
+      - name: Mostrar o resultado na página da execução
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "### Loja: $AMBIENTE"
+            echo '```'
+            cat resultado.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  windows:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Rodar o rodar.bat, como no seu PC
+        shell: cmd
+        run: rodar.bat

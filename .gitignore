@@ -1,0 +1,10 @@
+# O que é instalado na sua máquina
+.venv/
+node_modules/
+
+# O que cada execução gera
+resultados/
+log.html
+report.html
+output.xml
+__pycache__/

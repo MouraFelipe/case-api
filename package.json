@@ -1,0 +1,8 @@
+{
+  "name": "case-api",
+  "private": true,
+  "description": "Só a loja de exemplo. Os testes são em Robot Framework.",
+  "devDependencies": {
+    "serverest": "3.8.0"
+  }
+}
