@@ -1,6 +1,7 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
+set "PYTHONUTF8=1"
 
 rem Na primeira vez prepara tudo. Depois, so roda.
 if not exist .venv\Scripts\python.exe (
