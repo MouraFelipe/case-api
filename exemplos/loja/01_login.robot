@@ -19,6 +19,7 @@ Login Errado É Recusado
     [Template]    Login Deve Ser Recusado
     # email                senha              espera    campo       aviso
     ${ANA.email}           errada             401       message     Email e/ou senha inválidos
+    ${ANA.email}           CAFE123            401       message     Email e/ou senha inválidos
     ninguem@example.com    ${ANA.password}    401       message     Email e/ou senha inválidos
     ninguem                ${ANA.password}    400       email       email deve ser um email válido
     ${EMPTY}               ${ANA.password}    400       email       email não pode ficar em branco

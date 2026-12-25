@@ -58,7 +58,16 @@ A prova não cobra nenhuma biblioteca de API. Esta parte é para o trabalho.
 
 ## Para experimentar
 
-1. Em `01_login.robot`, acrescente uma linha na tabela de `Login Errado É Recusado`.
-2. Em `04_vendas.robot`, troque o `7` por `8` e rode. Veja o que a mensagem diz.
-3. Em `03_produtos.robot`, escreva os testes de alterar e excluir produto. Use `02_usuarios.robot` como modelo.
-4. A loja não deixa excluir um produto que está num carrinho. Escreva esse teste.
+Estes quatro já estão resolvidos no código. Para treinar, apague a resposta, escreva a sua e rode de novo.
+
+| Exercício | Onde está a resposta |
+|---|---|
+| 1. Acrescente uma linha na tabela de `Login Errado É Recusado` | `01_login.robot`: a linha da senha em maiúsculas |
+| 2. Em `Compra Concluída Baixa O Estoque`, troque o `7` por `8` e rode | a mensagem é `O campo “quantidade” veio diferente: 7 != 8` |
+| 3. Escreva os testes de alterar e excluir produto | `03_produtos.robot`: `Administradora Altera`, `Administradora Exclui` e `Cliente Não Altera Nem Exclui` |
+| 4. A loja não deixa excluir um produto que está num carrinho | `04_vendas.robot`: `Produto No Carrinho Não É Excluído` |
+
+Estes dois são para você:
+
+5. A loja também não deixa excluir uma pessoa que tem carrinho. Escreva esse teste em `04_vendas.robot`.
+6. Cada pessoa só pode ter um carrinho por vez. Escreva o teste em que ela tenta abrir o segundo.
