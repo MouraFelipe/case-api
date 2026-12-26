@@ -35,6 +35,13 @@ Não Vende Mais Do Que Tem
     Então a loja avisa "Produto não possui quantidade suficiente"
     E o estoque fica com "2" cafés
 
+Produto No Carrinho Não É Excluído
+    Dado que a loja tem "10" cafés a "25" reais
+    Quando a cliente põe "3" cafés no carrinho
+    E a administradora tenta excluir o café
+    Então a loja avisa "Não é permitido excluir produto que faz parte de carrinho"
+    E o estoque fica com "7" cafés
+
 
 *** Keywords ***
 Que a loja tem "${quantidade: int}" cafés a "${preço: int}" reais
@@ -66,6 +73,10 @@ Conclui a compra
 
 Cancela a compra
     Enviar    DELETE    /carrinhos/cancelar-compra    espera=200
+
+A administradora tenta excluir o café
+    Entrar Como Administradora
+    Enviar    DELETE    /produtos/${CAFÉ}    espera=400
 
 O carrinho soma "${total: int}" reais
     Enviar               GET    /carrinhos/${CARRINHO}    espera=200

@@ -55,8 +55,8 @@ A loja de exemplo é o [ServeRest](https://github.com/ServeRest/ServeRest), uma 
 |---|---|
 | `01_login` | senha certa entra, senha errada não |
 | `02_usuarios` | cadastrar, buscar, alterar, excluir e campos obrigatórios |
-| `03_produtos` | o que administradora, cliente e quem não fez login podem fazer |
-| `04_vendas` | total do carrinho, baixa e devolução do estoque |
+| `03_produtos` | cadastrar, alterar e excluir, e o que cada pessoa pode fazer |
+| `04_vendas` | total do carrinho, estoque e produto preso em um carrinho |
 | `tests/motor` | que o próprio CASE API reprova quando deve |
 
 ## Testar a sua API
