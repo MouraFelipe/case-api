@@ -1,8 +1,12 @@
 # CASE API
 
-Testes automáticos de API, com **Robot Framework** e **RequestsLibrary**. Você escreve o teste em frases curtas, o CASE API envia a requisição e confere a resposta.
+API tests with **Robot Framework** and **RequestsLibrary**. There are 29 tests: 21 check an online store, and 8 check that the tool itself fails when it should.
 
-## Como é um teste
+[![Tests](https://github.com/MouraFelipe/case-api/actions/workflows/testes.yml/badge.svg)](https://github.com/MouraFelipe/case-api/actions/workflows/testes.yml)
+
+🇧🇷 [Leia em português](LEIAME.md)
+
+## What a test looks like
 
 ```robotframework
 Administradora Cadastra
@@ -14,79 +18,47 @@ Administradora Cadastra
     Resposta Deve Ter    &{café}
 ```
 
-O teste cadastra e depois busca de novo. A mensagem de sucesso sozinha não prova que gravou.
+The administrator logs in, creates a product (`POST`, expects 201) and reads it back (`GET`, expects 200). The last line compares every field. A success message alone does not prove that the product was saved.
 
-## O que ele faz
+Test names are in Portuguese because the store, [ServeRest](https://github.com/ServeRest/ServeRest), is a Brazilian open source API made for practice.
 
-- **Não deixa erro passar.** Toda requisição diz o status que espera. Se vier outro, o teste reprova.
-- **Explica a falha:**
-  - `POST /usuarios deveria responder 201, mas respondeu 400: {"message": "Este email já está sendo usado"}`
-  - `O campo “preco” veio diferente: 25 (integer) != 25 (string)`
-  - `A API não respondeu a GET /usuarios. Ela está ligada?`
-- **Esconde senha e token** das requisições no log.
-- **Liga a loja de exemplo sozinho**, vazia, a cada arquivo de teste.
+## What is tested
 
-## Rodar o exemplo
+| File | What it checks |
+|---|---|
+| `exemplos/loja/01_login.robot` | the right password works, wrong ones are refused |
+| `exemplos/loja/02_usuarios.robot` | create, find, change and delete users, and required fields |
+| `exemplos/loja/03_produtos.robot` | create, change and delete products, and what each user is allowed to do |
+| `exemplos/loja/04_vendas.robot` | cart total, stock, and a product that is already in a cart |
+| `tests/motor.robot` | the tool fails when it should |
 
-Você precisa de [Python 3.10 ou mais novo](https://www.python.org/downloads/) e [Node 22 ou mais novo](https://nodejs.org/).
+## Three ways to write a test
 
-No Windows, dê dois cliques em **`rodar.bat`**. Na primeira vez ele prepara tudo; depois, só roda e abre o resultado.
+| Style | Where to look |
+|---|---|
+| Step by step (keyword-driven) | `Senha Certa Entra` in `01_login.robot` |
+| One test, many rows (data-driven) | `Login Errado É Recusado` in `01_login.robot` |
+| Behaviour (Given, When, Then) | all of `04_vendas.robot` |
 
-Ou pelo terminal:
+## How it helps
+
+- **No error goes unnoticed.** Every request says which status it expects. Any other status fails the test.
+- **Failures are easy to read.** For example: `POST /usuarios deveria responder 201, mas respondeu 400`.
+- **Passwords and tokens stay out of the log.** A check on GitHub confirms it on every run.
+- **Tests do not depend on each other.** Each file starts with an empty store, and each test creates its own data.
+
+## Run it
+
+You need [Python 3.10+](https://www.python.org/downloads/) and [Node 22+](https://nodejs.org/).
 
 ```
 pip install -r requisitos.txt
 npm ci
-robot --outputdir resultados exemplos
+robot --outputdir resultados exemplos tests
 ```
 
-| Para rodar | Comando |
-|---|---|
-| só as vendas | `rodar.bat --include vendas` |
-| só um teste | `rodar.bat --test "Não Vende Mais Do Que Tem"` |
-| na loja da internet, sem Node | `rodar.bat --variable AMBIENTE:nuvem` |
-| pelo celular | GitHub > Actions > Testes > Run workflow |
+On Windows you can double-click `rodar.bat`. GitHub runs the tests on Linux and Windows on every change.
 
-## O que já é testado
+## Limits
 
-A loja de exemplo é o [ServeRest](https://github.com/ServeRest/ServeRest), uma API brasileira de código aberto, feita para estudar testes.
-
-| Arquivo | O que confere |
-|---|---|
-| `01_login` | senha certa entra, senha errada não |
-| `02_usuarios` | cadastrar, buscar, alterar, excluir e campos obrigatórios |
-| `03_produtos` | cadastrar, alterar e excluir, e o que cada pessoa pode fazer |
-| `04_vendas` | total do carrinho, estoque e produto preso em um carrinho |
-| `tests/motor` | que o próprio CASE API reprova quando deve |
-
-## Testar a sua API
-
-1. Copie a pasta `exemplos/loja` e troque o endereço em `loja.resource`.
-2. Troque a rota de login e as fichas pelas da sua API.
-3. Escreva os testes usando os da loja como modelo.
-
-| Ação | Para que serve |
-|---|---|
-| `Enviar    POST    /rota    corpo=${ficha}    espera=201` | envia e confere o status |
-| `Resposta Deve Ter    campo=valor` | confere campos da resposta |
-| `Lista Deve Ter    usuarios    nome=Ana` | procura um item numa lista |
-| `Ler Da Resposta    _id` | guarda um valor para o próximo passo |
-| `Usar Cabeçalho    Authorization=...` | manda token ou chave em tudo |
-
-Número se escreve `${25}`. Só `25` é texto, e o teste avisa a diferença.
-
-## Como está organizado
-
-```
-case_api/case_api.resource   as ações, que servem para qualquer API
-exemplos/loja/
-  loja.resource              ligar a loja, cadastrar e entrar
-  *.robot                    os testes
-tests/motor.robot            prova que o CASE API reprova quando deve
-docs/APRENDER.md             cada conceito de Robot Framework e onde ele aparece aqui
-```
-
-## Limites de hoje
-
-- Só respostas em JSON, com os campos na raiz. Lista na raiz e campo dentro de campo ainda não.
-- Uma API por vez.
+It only reads JSON answers with the fields at the top level, and it tests one API at a time.
