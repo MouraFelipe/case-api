@@ -1,6 +1,9 @@
 # CASE API
 
-API tests with **Robot Framework** and **RequestsLibrary**. There are 29 tests: 21 check an online store, and 8 check that the tool itself fails when it should.
+API tests with **Robot Framework**, **RequestsLibrary** and **Postman**.
+
+- **Robot Framework:** 29 tests. 21 check an online store, and 8 check that the tool itself fails when it should.
+- **Postman:** a collection of 45 requests that covers the same store scenarios.
 
 [![Tests](https://github.com/MouraFelipe/case-api/actions/workflows/testes.yml/badge.svg)](https://github.com/MouraFelipe/case-api/actions/workflows/testes.yml)
 
@@ -40,6 +43,18 @@ Test names are in Portuguese because the store, [ServeRest](https://github.com/S
 | One test, many rows (data-driven) | `Login Errado É Recusado` in `01_login.robot` |
 | Behaviour (Given, When, Then) | all of `04_vendas.robot` |
 
+## The same store in Postman
+
+The collection in [`postman/`](postman) logs in, creates, changes and deletes users and products, and follows a sale from the cart to the stock. At the end it deletes what it created.
+
+To try it, you only need Postman:
+
+1. Drag the three files in `postman/` into Postman.
+2. Choose the `loja nuvem` environment, which is the public ServeRest server.
+3. Run the collection.
+
+**Why both?** Postman is good for exploring an API and for sharing a request. Robot Framework is better for regression: each test creates its own data, so it can run alone. In the collection, each request depends on the ones before it.
+
 ## How it helps
 
 - **No error goes unnoticed.** Every request says which status it expects. Any other status fails the test.
@@ -59,8 +74,15 @@ robot --outputdir resultados exemplos tests
 
 On Windows you can double-click `rodar.bat`, which runs the 21 store tests.
 
-On every change, GitHub runs all 29 tests on Linux and the store tests on Windows.
+To run the Postman collection without the Postman app, keep the store running in one terminal and use [Newman](https://github.com/postmanlabs/newman) in another:
+
+```
+npm run loja
+npm run postman:local
+```
+
+On every change, GitHub runs all 29 Robot Framework tests on Linux, the store tests on Windows, and the Postman collection.
 
 ## Limits
 
-It only reads JSON answers with the fields at the top level, and it tests one API at a time.
+The Robot Framework part only reads JSON answers with the fields at the top level, and it tests one API at a time.

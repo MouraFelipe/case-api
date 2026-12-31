@@ -56,6 +56,8 @@ A prova não cobra nenhuma biblioteca de API. Esta parte é para o trabalho.
 | `GET On Session`, `POST On Session`... | `Enviar` | fazem a requisição |
 | `expected_status=any` | `Enviar` | deixa a conferência do status com o CASE API |
 
+Os mesmos testes também estão no Postman. O [POSTMAN.md](POSTMAN.md) compara as duas ferramentas.
+
 ## Para experimentar
 
 Estes quatro já estão resolvidos no código. Para treinar, apague a resposta, escreva a sua e rode de novo.

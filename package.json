@@ -1,7 +1,12 @@
 {
   "name": "case-api",
   "private": true,
-  "description": "Só a loja de exemplo. Os testes são em Robot Framework.",
+  "description": "A loja de exemplo e os comandos que rodam a coleção do Postman.",
+  "scripts": {
+    "loja": "serverest --nodoc --porta 3100",
+    "postman:local": "npx --yes newman@6.2.3 run postman/loja.postman_collection.json --environment postman/local.postman_environment.json",
+    "postman:nuvem": "npx --yes newman@6.2.3 run postman/loja.postman_collection.json --environment postman/nuvem.postman_environment.json"
+  },
   "devDependencies": {
     "serverest": "3.8.0"
   }

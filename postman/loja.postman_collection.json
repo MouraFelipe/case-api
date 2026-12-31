@@ -1,0 +1,1991 @@
+{
+	"info": {
+		"name": "CASE API - Loja ServeRest",
+		"description": "Testes de uma loja de exemplo: login, usuários, produtos e vendas.\n\nSão os mesmos cenários dos testes em Robot Framework do projeto [CASE API](https://github.com/MouraFelipe/case-api). A loja é o [ServeRest](https://github.com/ServeRest/ServeRest), uma API feita para estudar testes.\n\n**Para rodar:** escolha o ambiente `loja nuvem` no canto superior direito e rode a coleção inteira.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "0. Preparar",
+			"item": [
+				{
+					"name": "Cadastrar a Ana, administradora",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Um e-mail novo a cada vez: assim dá para rodar quantas vezes quiser.",
+									"pm.collectionVariables.set('emailAna', pm.variables.replaceIn('{{$guid}}@example.com'));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 201', () => pm.response.to.have.status(201));",
+									"",
+									"// Guarda o código, para excluir no fim.",
+									"pm.collectionVariables.set('idAna', pm.response.json()._id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nome\": \"Ana\",\n    \"email\": \"{{emailAna}}\",\n    \"password\": \"{{senha}}\",\n    \"administrador\": \"true\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/usuarios",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Entrar como Ana",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"// A loja responde \"Bearer eyJ...\". O Postman escreve o \"Bearer\" sozinho, então guardo só o resto.",
+									"pm.collectionVariables.set('tokenAna', pm.response.json().authorization.replace('Bearer ', ''));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"{{emailAna}}\",\n    \"password\": \"{{senha}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cadastrar a Bia, cliente",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Um e-mail novo a cada vez: assim dá para rodar quantas vezes quiser.",
+									"pm.collectionVariables.set('emailBia', pm.variables.replaceIn('{{$guid}}@example.com'));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 201', () => pm.response.to.have.status(201));",
+									"",
+									"// Guarda o código, para excluir no fim.",
+									"pm.collectionVariables.set('idBia', pm.response.json()._id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nome\": \"Bia\",\n    \"email\": \"{{emailBia}}\",\n    \"password\": \"{{senha}}\",\n    \"administrador\": \"false\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/usuarios",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Entrar como Bia",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"// A loja responde \"Bearer eyJ...\". O Postman escreve o \"Bearer\" sozinho, então guardo só o resto.",
+									"pm.collectionVariables.set('tokenBia', pm.response.json().authorization.replace('Bearer ', ''));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"{{emailBia}}\",\n    \"password\": \"{{senha}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Cadastra duas pessoas e faz o login delas: a Ana, que administra a loja, e a Bia, que é cliente.\n\nRode esta pasta antes das outras. O login vale por 10 minutos e deixa de valer depois da pasta 5. Limpar. Se aparecer 401 onde não devia, rode esta pasta de novo.",
+			"auth": {
+				"type": "noauth"
+			}
+		},
+		{
+			"name": "1. Login",
+			"item": [
+				{
+					"name": "Senha certa entra",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"pm.test('Avisa que entrou e devolve o token', () => {",
+									"    const resposta = pm.response.json();",
+									"    pm.expect(resposta.message).to.eql('Login realizado com sucesso');",
+									"    pm.expect(resposta.authorization).to.match(/^Bearer .+/);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"{{emailAna}}\",\n    \"password\": \"{{senha}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Senha errada é recusada",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 401', () => pm.response.to.have.status(401));",
+									"",
+									"pm.test('Dá o aviso e não devolve token', () => {",
+									"    pm.expect(pm.response.json()).to.eql({ message: 'Email e/ou senha inválidos' });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"{{emailAna}}\",\n    \"password\": \"errada\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "E-mail sem cadastro é recusado",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 401', () => pm.response.to.have.status(401));",
+									"",
+									"pm.test('O aviso é igual ao da senha errada', () => {",
+									"    pm.expect(pm.response.json()).to.eql({ message: 'Email e/ou senha inválidos' });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"ninguem@example.com\",\n    \"password\": \"{{senha}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						},
+						"description": "O aviso tem que ser o mesmo da senha errada. Se fosse outro, daria para descobrir quais e-mails têm cadastro na loja."
+					},
+					"response": []
+				},
+				{
+					"name": "E-mail mal escrito é recusado",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 400', () => pm.response.to.have.status(400));",
+									"",
+									"pm.test('Diz qual campo corrigir', () => {",
+									"    pm.expect(pm.response.json()).to.eql({ email: 'email deve ser um email válido' });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"ninguem\",\n    \"password\": \"{{senha}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Senha em branco é recusada",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 400', () => pm.response.to.have.status(400));",
+									"",
+									"pm.test('Diz qual campo corrigir', () => {",
+									"    pm.expect(pm.response.json()).to.eql({ password: 'password não pode ficar em branco' });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"{{emailAna}}\",\n    \"password\": \"\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/login",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"login"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Quem tem cadastro entra, quem erra é recusado.",
+			"auth": {
+				"type": "noauth"
+			}
+		},
+		{
+			"name": "2. Usuários",
+			"item": [
+				{
+					"name": "Cadastrar",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('emailCarla', pm.variables.replaceIn('{{$guid}}@example.com'));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 201', () => pm.response.to.have.status(201));",
+									"",
+									"pm.test('Avisa que cadastrou', () => {",
+									"    pm.expect(pm.response.json().message).to.eql('Cadastro realizado com sucesso');",
+									"});",
+									"",
+									"pm.collectionVariables.set('idCarla', pm.response.json()._id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nome\": \"Carla\",\n    \"email\": \"{{emailCarla}}\",\n    \"password\": \"{{senha}}\",\n    \"administrador\": \"false\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/usuarios",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "O cadastro ficou gravado",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"pm.test('Traz a ficha igual à que foi enviada', () => {",
+									"    pm.expect(pm.response.json()).to.eql({",
+									"        nome: 'Carla',",
+									"        email: pm.collectionVariables.get('emailCarla'),",
+									"        password: pm.collectionVariables.get('senha'),",
+									"        administrador: 'false',",
+									"        _id: pm.collectionVariables.get('idCarla')",
+									"    });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/usuarios/{{idCarla}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"{{idCarla}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Buscar pelo e-mail",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"pm.test('Encontra só a Carla', () => {",
+									"    const resposta = pm.response.json();",
+									"    pm.expect(resposta.quantidade).to.eql(1);",
+									"    pm.expect(resposta.usuarios[0]._id).to.eql(pm.collectionVariables.get('idCarla'));",
+									"});",
+									"",
+									"// O contrato diz quais campos a resposta tem e o tipo de cada um.",
+									"pm.test('A lista segue o contrato', () => {",
+									"    pm.response.to.have.jsonSchema({",
+									"        type: 'object',",
+									"        required: ['quantidade', 'usuarios'],",
+									"        properties: {",
+									"            quantidade: { type: 'integer' },",
+									"            usuarios: {",
+									"                type: 'array',",
+									"                items: {",
+									"                    type: 'object',",
+									"                    required: ['nome', 'email', 'password', 'administrador', '_id'],",
+									"                    properties: {",
+									"                        nome: { type: 'string' },",
+									"                        email: { type: 'string' },",
+									"                        password: { type: 'string' },",
+									"                        administrador: { enum: ['true', 'false'] },",
+									"                        _id: { type: 'string' }",
+									"                    }",
+									"                }",
+									"            }",
+									"        }",
+									"    });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/usuarios?email={{emailCarla}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios"
+							],
+							"query": [
+								{
+									"key": "email",
+									"value": "{{emailCarla}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "E-mail repetido é recusado",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 400', () => pm.response.to.have.status(400));",
+									"",
+									"pm.test('Explica o motivo', () => {",
+									"    pm.expect(pm.response.json()).to.eql({ message: 'Este email já está sendo usado' });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nome\": \"Outra Carla\",\n    \"email\": \"{{emailCarla}}\",\n    \"password\": \"{{senha}}\",\n    \"administrador\": \"false\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/usuarios",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Sem os campos obrigatórios é recusado",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 400', () => pm.response.to.have.status(400));",
+									"",
+									"pm.test('Diz todos os campos que faltaram', () => {",
+									"    pm.expect(pm.response.json()).to.eql({",
+									"        nome: 'nome é obrigatório',",
+									"        email: 'email é obrigatório',",
+									"        password: 'password é obrigatório',",
+									"        administrador: 'administrador é obrigatório'",
+									"    });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/usuarios",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Alterar o nome",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"pm.test('Avisa que alterou', () => {",
+									"    pm.expect(pm.response.json().message).to.eql('Registro alterado com sucesso');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nome\": \"Carla Souza\",\n    \"email\": \"{{emailCarla}}\",\n    \"password\": \"{{senha}}\",\n    \"administrador\": \"false\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/usuarios/{{idCarla}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"{{idCarla}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A alteração ficou gravada",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"pm.test('O nome mudou e o resto não', () => {",
+									"    pm.expect(pm.response.json()).to.eql({",
+									"        nome: 'Carla Souza',",
+									"        email: pm.collectionVariables.get('emailCarla'),",
+									"        password: pm.collectionVariables.get('senha'),",
+									"        administrador: 'false',",
+									"        _id: pm.collectionVariables.get('idCarla')",
+									"    });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/usuarios/{{idCarla}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"{{idCarla}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Excluir",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"pm.test('Avisa que excluiu', () => {",
+									"    pm.expect(pm.response.json().message).to.eql('Registro excluído com sucesso');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/usuarios/{{idCarla}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"{{idCarla}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "A Carla não existe mais",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 400', () => pm.response.to.have.status(400));",
+									"",
+									"pm.test('Avisa que não encontrou', () => {",
+									"    pm.expect(pm.response.json().message).to.eql('Usuário não encontrado');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/usuarios/{{idCarla}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"{{idCarla}}"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Cadastro de pessoas: cadastrar, buscar, alterar e excluir.\n\nDepois de gravar, a coleção sempre busca de novo. A mensagem de sucesso sozinha não prova que gravou.",
+			"auth": {
+				"type": "noauth"
+			}
+		},
+		{
+			"name": "3. Produtos",
+			"item": [
+				{
+					"name": "Administradora cadastra",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('nomeCafe', pm.variables.replaceIn('Café {{$guid}}'));"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 201', () => pm.response.to.have.status(201));",
+									"",
+									"pm.test('Avisa que cadastrou', () => {",
+									"    pm.expect(pm.response.json().message).to.eql('Cadastro realizado com sucesso');",
+									"});",
+									"",
+									"pm.collectionVariables.set('idCafe', pm.response.json()._id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nome\": \"{{nomeCafe}}\",\n    \"preco\": 25,\n    \"descricao\": \"Torrado e moído\",\n    \"quantidade\": 10\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/produtos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "O cadastro ficou gravado",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"// 25 é número. Se a loja devolvesse o texto \"25\", este teste reprovaria.",
+									"pm.test('Traz a ficha igual à que foi enviada', () => {",
+									"    pm.expect(pm.response.json()).to.eql({",
+									"        nome: pm.collectionVariables.get('nomeCafe'),",
+									"        preco: 25,",
+									"        descricao: 'Torrado e moído',",
+									"        quantidade: 10,",
+									"        _id: pm.collectionVariables.get('idCafe')",
+									"    });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/produtos/{{idCafe}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos",
+								"{{idCafe}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Nome repetido é recusado",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 400', () => pm.response.to.have.status(400));",
+									"",
+									"pm.test('Explica o motivo', () => {",
+									"    pm.expect(pm.response.json()).to.eql({ message: 'Já existe produto com esse nome' });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nome\": \"{{nomeCafe}}\",\n    \"preco\": 25,\n    \"descricao\": \"Torrado e moído\",\n    \"quantidade\": 10\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/produtos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Preço zero é recusado",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 400', () => pm.response.to.have.status(400));",
+									"",
+									"pm.test('Diz qual campo corrigir', () => {",
+									"    pm.expect(pm.response.json()).to.eql({ preco: 'preco deve ser um número positivo' });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nome\": \"Café de graça {{$guid}}\",\n    \"preco\": 0,\n    \"descricao\": \"Torrado e moído\",\n    \"quantidade\": 10\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/produtos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Sem login não cadastra",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 401', () => pm.response.to.have.status(401));",
+									"",
+									"pm.test('Pede o login', () => {",
+									"    pm.expect(pm.response.json()).to.eql({ message: 'Token de acesso ausente, inválido, expirado ou usuário do token não existe mais' });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nome\": \"Café sem login {{$guid}}\",\n    \"preco\": 25,\n    \"descricao\": \"Torrado e moído\",\n    \"quantidade\": 10\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/produtos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cliente não cadastra",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 403', () => pm.response.to.have.status(403));",
+									"",
+									"pm.test('Explica o motivo', () => {",
+									"    pm.expect(pm.response.json()).to.eql({ message: 'Rota exclusiva para administradores' });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBia}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nome\": \"Café da Bia {{$guid}}\",\n    \"preco\": 25,\n    \"descricao\": \"Torrado e moído\",\n    \"quantidade\": 10\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/produtos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cliente não altera",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 403', () => pm.response.to.have.status(403));",
+									"",
+									"pm.test('Explica o motivo', () => {",
+									"    pm.expect(pm.response.json()).to.eql({ message: 'Rota exclusiva para administradores' });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBia}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nome\": \"{{nomeCafe}}\",\n    \"preco\": 1,\n    \"descricao\": \"Torrado e moído\",\n    \"quantidade\": 10\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/produtos/{{idCafe}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos",
+								"{{idCafe}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cliente não exclui",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 403', () => pm.response.to.have.status(403));",
+									"",
+									"pm.test('Explica o motivo', () => {",
+									"    pm.expect(pm.response.json()).to.eql({ message: 'Rota exclusiva para administradores' });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenBia}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/produtos/{{idCafe}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos",
+								"{{idCafe}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Depois das recusas, o café continua igual",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"pm.test('Nada mudou', () => {",
+									"    pm.expect(pm.response.json()).to.eql({",
+									"        nome: pm.collectionVariables.get('nomeCafe'),",
+									"        preco: 25,",
+									"        descricao: 'Torrado e moído',",
+									"        quantidade: 10,",
+									"        _id: pm.collectionVariables.get('idCafe')",
+									"    });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/produtos/{{idCafe}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos",
+								"{{idCafe}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Administradora altera o preço",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"pm.test('Avisa que alterou', () => {",
+									"    pm.expect(pm.response.json().message).to.eql('Registro alterado com sucesso');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nome\": \"{{nomeCafe}}\",\n    \"preco\": 30,\n    \"descricao\": \"Torrado e moído\",\n    \"quantidade\": 10\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/produtos/{{idCafe}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos",
+								"{{idCafe}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "O preço novo ficou gravado",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"pm.test('O preço mudou e o resto não', () => {",
+									"    pm.expect(pm.response.json()).to.eql({",
+									"        nome: pm.collectionVariables.get('nomeCafe'),",
+									"        preco: 30,",
+									"        descricao: 'Torrado e moído',",
+									"        quantidade: 10,",
+									"        _id: pm.collectionVariables.get('idCafe')",
+									"    });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/produtos/{{idCafe}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos",
+								"{{idCafe}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Administradora exclui",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"pm.test('Avisa que excluiu', () => {",
+									"    pm.expect(pm.response.json().message).to.eql('Registro excluído com sucesso');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/produtos/{{idCafe}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos",
+								"{{idCafe}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "O café não existe mais",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 400', () => pm.response.to.have.status(400));",
+									"",
+									"pm.test('Avisa que não encontrou', () => {",
+									"    pm.expect(pm.response.json().message).to.eql('Produto não encontrado');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/produtos/{{idCafe}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos",
+								"{{idCafe}}"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Cadastro de produtos e o que cada pessoa pode fazer.\n\nA aba Authorization desta pasta manda o token da Ana em todas as requisições. Só trocam de login as que testam outra pessoa. Rode a pasta 0. Preparar antes.",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{tokenAna}}",
+						"type": "string"
+					}
+				]
+			}
+		},
+		{
+			"name": "4. Vendas",
+			"item": [
+				{
+					"name": "Administradora cadastra 10 cafés a R$ 25",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 201', () => pm.response.to.have.status(201));",
+									"",
+									"pm.collectionVariables.set('idCafeVenda', pm.response.json()._id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"nome\": \"Café da venda {{$guid}}\",\n    \"preco\": 25,\n    \"descricao\": \"Torrado e moído\",\n    \"quantidade\": 10\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/produtos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cliente põe 3 no carrinho",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 201', () => pm.response.to.have.status(201));",
+									"",
+									"pm.collectionVariables.set('idCarrinho', pm.response.json()._id);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"produtos\": [\n        {\n            \"idProduto\": \"{{idCafeVenda}}\",\n            \"quantidade\": 3\n        }\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/carrinhos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"carrinhos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "O carrinho soma R$ 75",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"pm.test('São 3 cafés de R$ 25', () => {",
+									"    const carrinho = pm.response.json();",
+									"    pm.expect(carrinho.precoTotal).to.eql(75);",
+									"    pm.expect(carrinho.quantidadeTotal).to.eql(3);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/carrinhos/{{idCarrinho}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"carrinhos",
+								"{{idCarrinho}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "O estoque baixa para 7",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"pm.test('Tem 7 no estoque', () => {",
+									"    pm.expect(pm.response.json().quantidade).to.eql(7);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/produtos/{{idCafeVenda}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos",
+								"{{idCafeVenda}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Produto no carrinho não é excluído",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 400', () => pm.response.to.have.status(400));",
+									"",
+									"pm.test('Explica o motivo', () => {",
+									"    pm.expect(pm.response.json().message).to.eql('Não é permitido excluir produto que faz parte de carrinho');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/produtos/{{idCafeVenda}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos",
+								"{{idCafeVenda}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cliente cancela a compra",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"pm.test('Avisa que devolveu ao estoque', () => {",
+									"    pm.expect(pm.response.json().message).to.eql('Registro excluído com sucesso. Estoque dos produtos reabastecido');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/carrinhos/cancelar-compra",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"carrinhos",
+								"cancelar-compra"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "O estoque volta para 10",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"pm.test('Tem 10 no estoque', () => {",
+									"    pm.expect(pm.response.json().quantidade).to.eql(10);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/produtos/{{idCafeVenda}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos",
+								"{{idCafeVenda}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Não vende mais do que tem",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 400', () => pm.response.to.have.status(400));",
+									"",
+									"pm.test('Explica o motivo', () => {",
+									"    pm.expect(pm.response.json().message).to.eql('Produto não possui quantidade suficiente');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"produtos\": [\n        {\n            \"idProduto\": \"{{idCafeVenda}}\",\n            \"quantidade\": 11\n        }\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/carrinhos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"carrinhos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cliente põe 3 no carrinho de novo",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 201', () => pm.response.to.have.status(201));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"produtos\": [\n        {\n            \"idProduto\": \"{{idCafeVenda}}\",\n            \"quantidade\": 3\n        }\n    ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{baseUrl}}/carrinhos",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"carrinhos"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Cliente conclui a compra",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"pm.test('Avisa que concluiu', () => {",
+									"    pm.expect(pm.response.json().message).to.eql('Registro excluído com sucesso');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/carrinhos/concluir-compra",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"carrinhos",
+								"concluir-compra"
+							]
+						},
+						"description": "Na loja, concluir a compra encerra o carrinho. Por isso a rota é DELETE e o aviso fala em excluir."
+					},
+					"response": []
+				},
+				{
+					"name": "O estoque fica em 7",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"pm.test('Tem 7 no estoque', () => {",
+									"    pm.expect(pm.response.json().quantidade).to.eql(7);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/produtos/{{idCafeVenda}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos",
+								"{{idCafeVenda}}"
+							]
+						},
+						"description": "Saem só os 3 vendidos. Se a tentativa de levar 11 tivesse mexido no estoque, apareceria aqui."
+					},
+					"response": []
+				},
+				{
+					"name": "Fora do carrinho, o café já pode ser excluído",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"pm.test('Avisa que excluiu', () => {",
+									"    pm.expect(pm.response.json().message).to.eql('Registro excluído com sucesso');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{tokenAna}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/produtos/{{idCafeVenda}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"produtos",
+								"{{idCafeVenda}}"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "O carrinho, o total e o estoque, do cadastro à compra concluída.\n\nAqui quem compra é a Bia, então o token da pasta é o dela. Rode a pasta 0. Preparar antes.",
+			"auth": {
+				"type": "bearer",
+				"bearer": [
+					{
+						"key": "token",
+						"value": "{{tokenBia}}",
+						"type": "string"
+					}
+				]
+			}
+		},
+		{
+			"name": "5. Limpar",
+			"item": [
+				{
+					"name": "Excluir a Bia",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"pm.test('Avisa que excluiu', () => {",
+									"    pm.expect(pm.response.json().message).to.eql('Registro excluído com sucesso');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/usuarios/{{idBia}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"{{idBia}}"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Excluir a Ana",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Responde 200', () => pm.response.to.have.status(200));",
+									"",
+									"pm.test('Avisa que excluiu', () => {",
+									"    pm.expect(pm.response.json().message).to.eql('Registro excluído com sucesso');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/usuarios/{{idAna}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"usuarios",
+								"{{idAna}}"
+							]
+						}
+					},
+					"response": []
+				}
+			],
+			"description": "Apaga as duas pessoas da pasta 0. Preparar. A loja da internet é de todo mundo, então a coleção não deixa sobra.",
+			"auth": {
+				"type": "noauth"
+			}
+		}
+	],
+	"event": [
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Vale para todas as requisições da coleção.",
+					"pm.test('A resposta é JSON', () => pm.response.to.be.json);"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "senha",
+			"value": "cafe123"
+		},
+		{
+			"key": "emailAna",
+			"value": ""
+		},
+		{
+			"key": "idAna",
+			"value": ""
+		},
+		{
+			"key": "tokenAna",
+			"value": ""
+		},
+		{
+			"key": "emailBia",
+			"value": ""
+		},
+		{
+			"key": "idBia",
+			"value": ""
+		},
+		{
+			"key": "tokenBia",
+			"value": ""
+		},
+		{
+			"key": "emailCarla",
+			"value": ""
+		},
+		{
+			"key": "idCarla",
+			"value": ""
+		},
+		{
+			"key": "nomeCafe",
+			"value": ""
+		},
+		{
+			"key": "idCafe",
+			"value": ""
+		},
+		{
+			"key": "idCafeVenda",
+			"value": ""
+		},
+		{
+			"key": "idCarrinho",
+			"value": ""
+		}
+	]
+}

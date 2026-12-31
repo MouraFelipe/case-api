@@ -2,6 +2,8 @@
 
 Testes automáticos de API, com **Robot Framework** e **RequestsLibrary**. Você escreve o teste em frases curtas, o CASE API envia a requisição e confere a resposta.
 
+Os mesmos cenários também estão numa coleção do **Postman**.
+
 ## Como é um teste
 
 ```robotframework
@@ -59,6 +61,18 @@ A loja de exemplo é o [ServeRest](https://github.com/ServeRest/ServeRest), uma 
 | `04_vendas` | total do carrinho, estoque e produto preso em um carrinho |
 | `tests/motor` | que o próprio CASE API reprova quando deve |
 
+## A mesma loja no Postman
+
+A pasta `postman` tem uma coleção de 45 requisições com os mesmos cenários: login, usuários, produtos e vendas. No fim, ela apaga o que criou.
+
+1. Arraste os três arquivos da pasta para dentro do [Postman](https://www.postman.com/downloads/).
+2. Escolha o ambiente **loja nuvem**, que é a loja da internet.
+3. Rode a coleção.
+
+O guia [POSTMAN.md](docs/POSTMAN.md) explica cada parte, compara com o Robot Framework e traz quatro exercícios.
+
+A cada mudança, o GitHub roda os 29 testes no Linux, os da loja no Windows e a coleção do Postman.
+
 ## Testar a sua API
 
 1. Copie a pasta `exemplos/loja` e troque o endereço em `loja.resource`.
@@ -82,8 +96,10 @@ case_api/case_api.resource   as ações, que servem para qualquer API
 exemplos/loja/
   loja.resource              ligar a loja, cadastrar e entrar
   *.robot                    os testes
+postman/                     a coleção do Postman e os ambientes local e nuvem
 tests/motor.robot            prova que o CASE API reprova quando deve
 docs/APRENDER.md             cada conceito de Robot Framework e onde ele aparece aqui
+docs/POSTMAN.md              o mesmo para o Postman, com exercícios
 ```
 
 ## Limites de hoje

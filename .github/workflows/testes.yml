@@ -62,3 +62,33 @@ jobs:
       - name: Rodar o rodar.bat, como no seu PC
         shell: cmd
         run: rodar.bat
+
+  postman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      AMBIENTE: ${{ inputs.ambiente || 'local' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Ligar a loja
+        if: env.AMBIENTE == 'local'
+        run: |
+          npm run loja > loja.log 2>&1 &
+          curl --silent --output /dev/null --retry 20 --retry-delay 1 --retry-connrefused http://localhost:3100/version
+      - name: Rodar a coleção do Postman
+        shell: bash
+        run: npm run --silent "postman:$AMBIENTE" | tee resultado.txt
+      - name: Mostrar o resultado na página da execução
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "### Postman, loja: $AMBIENTE"
+            echo '```'
+            cat resultado.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
