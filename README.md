@@ -57,7 +57,9 @@ npm ci
 robot --outputdir resultados exemplos tests
 ```
 
-On Windows you can double-click `rodar.bat`. GitHub runs the tests on Linux and Windows on every change.
+On Windows you can double-click `rodar.bat`, which runs the 21 store tests.
+
+On every change, GitHub runs all 29 tests on Linux and the store tests on Windows.
 
 ## Limits
 
